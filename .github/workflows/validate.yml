@@ -19,7 +19,7 @@ jobs:
       - name: opencode.json against opencode's published config schema
         run: |
           curl -fsSL https://opencode.ai/config.json -o /tmp/opencode.schema.json
-          npx -y ajv-cli@5 validate --spec=draft2020 --strict=false -c ajv-formats -s /tmp/opencode.schema.json -d opencode.json
+          npx -y -p ajv-cli@5 -p ajv-formats@3 ajv validate --spec=draft2020 --strict=false -c ajv-formats -s /tmp/opencode.schema.json -d opencode.json
       - name: Skills stay in step with crossly-dev/crossly-skills
         run: |
           git clone -q --depth 1 https://github.com/crossly-dev/crossly-skills /tmp/upstream
