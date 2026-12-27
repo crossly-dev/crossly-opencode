@@ -30,7 +30,10 @@ jobs:
             diff -u "/tmp/upstream/skills/$s/SKILL.md" "$d/SKILL.md" || { echo "::error file=$d/SKILL.md::differs from crossly-skills"; status=1; }
           done
           exit $status
-      - name: Hosted MCP server answers with an OAuth challenge
+      - name: Hosted MCP server answers a tool call with an OAuth challenge
+        # initialize and tools/list are public (they describe the server); calling a tool needs a sign-in.
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://crossly.net/mcp -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}')
-          echo "POST /mcp -> $code"; test "$code" = 401
+          out=$(curl -s -D - -o /dev/null -X POST https://crossly.net/mcp -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_listings","arguments":{}}}')
+          echo "$out" | head -1
+          echo "$out" | head -1 | grep -q ' 401'
+          echo "$out" | grep -qi '^www-authenticate: Bearer'
